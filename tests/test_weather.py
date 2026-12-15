@@ -129,6 +129,38 @@ def test_filter_by_temperature_regular_values():
     ]
 
 #- Das Ergebnis ist eine neue Liste.
-
+def test_filter_by_temperature_gibt_neue_liste_aus():
+    measurements = [("Köln", 600, 10.0)]
+    assert filter_by_temperature(measurements, 15.0, 20.0) is not measurements
 
 #- Ist `lower > upper`, wird `ValueError` ausgelöst.
+def test_parse_measurement_temperture_invalid():
+    with pytest.raises(ValueError):
+        assert filter_by_temperature(["München", 500, 15.0], 20, 10)
+
+#- Es werden ausschließlich Messungen berücksichtigt, deren Stadtname exakt `city` entspricht.
+
+
+def test_average_temparature_city_exakt():
+    messungen = [
+        ("Düsseldorf", 60, 9),
+        ("Duesseldorf", 120, 8.3),
+        ("düsseldorf", 720, 17.5),
+        ("Düsseldorf", 300, 12),
+        ("Düsseldorf", 360, 6),
+
+    ]
+    assert average_temperature(messungen, "Düsseldorf") == 9.0
+    
+#- Gibt es keine Messung für die angegebene Stadt, wird `ValueError` ausgelöst.
+def test_average_temperature_keine_messungen():
+    messungen = [
+        ("Düsseldorf", 60, 9),
+        ("München", 120, 8.3),
+    ]
+    with pytest.raises(ValueError):
+        assert average_temperature(messungen, "Köln")
+#- Städtenamen werden **case-sensitive** verglichen. `"Köln"` und `"köln"` sind also unterschiedliche Namen.
+#- Der Mittelwert wird über alle passenden Messungen gebildet.
+
+#- Die Eingabedaten werden nicht verändert.
