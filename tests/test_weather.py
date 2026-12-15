@@ -62,8 +62,6 @@ def test_parse_time_invalid(text):
     with pytest.raises(ValueError):
         parse_time(text)
 
-
-
 @pytest.mark.parametrize("line", [123, 21.7, None, ["Köln", "14:21", "21.7"], ("Köln", 861, 21.7), b"Koeln;14:21;21.7"])
 def test_parse_measurement_is_string(line):
     with pytest.raises(ValueError):
@@ -75,19 +73,40 @@ def test_part_is_three_filds_devided_by_semicolon(line):
         parse_measurement(line)
 
 #- Führende und nachfolgende Leerzeichen der drei Felder werden entfernt.
+#- Der Stadtname darf nach dem Entfernen von Leerzeichen nicht leer sein.
 @pytest.mark.parametrize("line, erwartet",[
     (" Köln ;14:21;21.7", ("Köln", 861, 21.7)),
     ("Köln; 14:21 ;21.7", ("Köln", 861, 21.7)),
     ("Köln;14:21; 21.7 ", ("Köln", 861, 21.7)),
-    ("  Köln  ;  14:21  ;  21.7  ", ("Köln", 861, 21.7)), 
+    ("  Köln  ;  14:21  ;  22  ", ("Köln", 861, 22)), 
     (" Köln ; 14:21 ; 21.7 ", ("Köln", 861, 21.7)),    
     ("Bad Honnef;14:21;21.7", ("Bad Honnef", 861, 21.7))])
 def test_part_is_stripped(line, erwartet):
     assert parse_measurement(line) == erwartet
 
 
-#- Der Stadtname darf nach dem Entfernen von Leerzeichen nicht leer sein.
+
 #- Die Uhrzeit wird nach den Regeln von `parse_time()` verarbeitet.
+
+
 #- Die Temperatur wird mit `float(...)` in eine Fließkommazahl umgewandelt.
+@pytest.mark.parametrize("temp, erwartet",[
+    ("21.7", (21.7)),
+    ("-21.7", (-21.7)),
+    ("+22.2", (22.2)),
+    ("0", (0.0)),
+    ("222222222", (222222222.0))]) #- Es findet keine zusätzliche meteorologische Plausibilitätsprüfung der Temperatur statt.
+def test_temp_is_float(temp, erwartet):
+    result = parse_measurement(f"Köln;14:21;{temp}")
+    assert result == ("Köln", 861, erwartet)
+    assert isinstance(result[2], float)
+
 #- Kann die Temperatur nicht als `float` interpretiert werden, wird `ValueError` ausgelöst.
-#- Es findet keine zusätzliche meteorologische Plausibilitätsprüfung der Temperatur statt.
+@pytest.mark.parametrize("temparature", ["24:00.3", "12.60.50", "15,30", "dreizehn", "1sg", "kalt", "27 °C", "", " "])
+def test_parse_measurement_temperture_invalid(temparature):
+    with pytest.raises(ValueError):
+        parse_measurement(f"Köln;14:21;{temparature}")
+
+
+
+
