@@ -14,3 +14,8 @@ package = false
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
