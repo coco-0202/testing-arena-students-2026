@@ -51,7 +51,7 @@ def test_hottest_measurement_with_unique_maximum():
 
     assert hottest_measurement(measurements) == ("Düsseldorf", 720, 25.0)
 
-# zusaätzliche
+# zusätzliche
 @pytest.mark.parametrize("text, erwartet", [("00:00", 0), ("23:59", 1439), ("9:05", 545), ("09:05", 545), ("9:5", 545)])
 def test_parse_time_valid(text, erwartet):
     assert parse_time(text) == erwartet
@@ -107,6 +107,28 @@ def test_parse_measurement_temperture_invalid(temparature):
     with pytest.raises(ValueError):
         parse_measurement(f"Köln;14:21;{temparature}")
 
+#- Die übergebene Liste wird nicht verändert.
+#- Doppelte bzw. identische Messungen bleiben doppelt vorhanden.
+#- Die Reihenfolge der Messungen bleibt erhalten.
+#- Die Grenzen sind **inklusive**: `lower <= temperature <= upper`.
+#- Die Reihenfolge der Messungen bleibt erhalten.
 
 
+def test_filter_by_temperature_regular_values():
+    measurements = [
+        ("Köln", 600, 10.0),
+        ("Düsseldorf", 720, 18.5),
+        ("Bonn", 900, 25.0),
+        ("Hamburg", 360, 20.0),
+        ("München", 500, 15.0),
+        ("Düsseldorf", 720, 18.5)
+    ]
 
+    assert filter_by_temperature(measurements, 15.0, 20.0) == [
+        ("Düsseldorf", 720, 18.5), ("Hamburg", 360, 20.0), ("München", 500, 15.0), ("Düsseldorf", 720, 18.5)
+    ]
+
+#- Das Ergebnis ist eine neue Liste.
+
+
+#- Ist `lower > upper`, wird `ValueError` ausgelöst.
